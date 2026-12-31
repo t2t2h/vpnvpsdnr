@@ -1,0 +1,25 @@
+name: Build dylib
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          brew install ldid make
+          rustup target add aarch64-apple-ios
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+      - name: Build
+        run: |
+          export THEOS="$HOME/theos"
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make FINALPACKAGE=1
+          mkdir -p out
+          cp "$(find .theos/obj -name SayyidHusseinMenu.dylib | head -1)" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SayyidHusseinMenu
+          path: out/SayyidHusseinMenu.dylib
